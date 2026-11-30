@@ -18,10 +18,10 @@
   );
 
   /**
-   * 面积折线图（成本趋势）
-   * data: [{ date: 'MM-DD', cost: number }]
+   * 趋势面积折线图（如：近 7 天新增 VPS）
+   * data: [{ date: 'MM-DD', count: number }]
    */
-  MEVPS.chartTrend = function (el, data, { color = '#646cff', valueKey = 'cost', prefix = '\u00a5' } = {}) {
+  MEVPS.chartTrend = function (el, data, { color = '#646cff', valueKey = 'count', prefix = '' } = {}) {
     if (!el) return; // 容器已被切走/重渲染，安全退出
     if (!data || !data.length) {
       el.innerHTML = '<div class="empty">暂无数据</div>';
@@ -48,7 +48,7 @@
     const gridLines = [0, 0.25, 0.5, 0.75, 1]
       .map((r) => {
         const gy = pad.t + ih - ih * r;
-        // 用图例同款 prefix，保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
+        // 与图例同款 prefix（计数图无前缀），保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
         const val = Math.round(max * r * 10) / 10;
         const label = prefix + (Number.isInteger(val) ? val : val.toFixed(1));
         return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" stroke="#efeff2" stroke-width="1"/>

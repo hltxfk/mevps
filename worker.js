@@ -590,7 +590,7 @@ async function handleApi(request, env, url) {
     const offline = offlineRow ? offlineRow.c : 0;
     const syncCounts = await db.prepare('SELECT sync_status, COUNT(*) AS c FROM vps GROUP BY sync_status').all();
     const dist = (syncCounts.results || []).map((r) => ({ status: r.sync_status, count: r.c }));
-    // 近 7 天新增 VPS 趋势（替代原成本趋势）
+    // 近 7 天新增 VPS 趋势
     const since = new Date(Date.now() - 6 * 86400000);
     const sinceStr = `${since.getFullYear()}-${String(since.getMonth() + 1).padStart(2, '0')}-${String(since.getDate()).padStart(2, '0')}`;
     const grouped = await db

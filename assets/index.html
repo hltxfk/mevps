@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="buildTime" content="2026-11-30 03:08:17" />
+    <meta name="buildTime" content="2026-11-30 03:31:03" />
     <link rel="icon" href="/favicon.svg" />
     <title>MEVPS · 服务器管理面板</title>
     <script>
@@ -13,7 +13,7 @@
         if (localStorage.getItem('mevps_token')) document.documentElement.classList.add('authed');
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="/css/style.d75a250c.css" />
+    <link rel="stylesheet" href="/css/style.a0465043.css" />
     <link rel="stylesheet" href="/css/xterm-5.3.0.min.css" />
   </head>
   <body>
@@ -83,6 +83,7 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><circle cx="6.5" cy="6.5" r=".8" fill="#fff"/><circle cx="6.5" cy="17.5" r=".8" fill="#fff"/><path d="M10 6.5h8M10 17.5h8"/></svg>
           </div>
           <span class="logo-text">MEVPS</span>
+          <button type="button" class="drawer-close" id="drawer-close" title="关闭菜单" aria-label="关闭菜单">×</button>
         </div>
         <nav class="menu" id="side-menu"></nav>
       </aside>
@@ -113,7 +114,7 @@
 
     <div id="toast-root"></div>
     <div id="modal-root"></div>
-    <script src="/js/app.6060f683.js" defer></script>
+    <script src="/js/app.383f713e.js" defer></script>
     <script src="/js/xterm-5.3.0.min.js" defer></script>
     <script src="/js/xterm-addon-fit-0.8.0.min.js" defer></script>
   </body>

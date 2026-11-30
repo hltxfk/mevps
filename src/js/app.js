@@ -162,7 +162,7 @@
 
   document.getElementById('collapse-btn').addEventListener('click', () => {
     const sider = document.getElementById('sider');
-    if (MEVPS.isDrawer()) {
+    if (MEVPS.isMobile()) {
       resetSiderStyle();
       document.body.classList.toggle('sider-open');
       return;
@@ -176,10 +176,11 @@
   });
 
   document.getElementById('sider-mask').addEventListener('click', closeDrawer);
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
 
   /* 视口跨断点（旋转屏幕 / 拖动窗口）时收敛另一种模式的残留状态 */
   window.addEventListener('resize', () => {
-    if (MEVPS.isDrawer()) resetSiderStyle();
+    if (MEVPS.isMobile()) resetSiderStyle();
     else closeDrawer();
   });
 

@@ -8,13 +8,10 @@ MEVPS.$$ = (sel, root) => [...(root || document).querySelectorAll(sel)];
 MEVPS.esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-MEVPS.fmtMoney = (n) => '¥' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-
 MEVPS.fmtTime = (s) => (s ? String(s).slice(0, 16) : '-');
 
-/* 布局断点：抽屉导航（<= 960px）与手机布局（<= 768px） */
-MEVPS.isDrawer = () => window.matchMedia('(max-width: 960px)').matches;
-MEVPS.isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+/* 布局断点：<= 960px 进入移动端（抽屉导航 + 紧凑布局，对齐 meamil 移动端方案） */
+MEVPS.isMobile = () => window.matchMedia('(max-width: 960px)').matches;
 
 /* 配置列两行渲染：
  *   第一行 = CPU核心数 / 内存总量 / 根分区容量（空值用 -）
@@ -386,10 +383,10 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
   );
 
   /**
-   * 面积折线图（成本趋势）
-   * data: [{ date: 'MM-DD', cost: number }]
+   * 趋势面积折线图（如：近 7 天新增 VPS）
+   * data: [{ date: 'MM-DD', count: number }]
    */
-  MEVPS.chartTrend = function (el, data, { color = '#646cff', valueKey = 'cost', prefix = '\u00a5' } = {}) {
+  MEVPS.chartTrend = function (el, data, { color = '#646cff', valueKey = 'count', prefix = '' } = {}) {
     if (!el) return; // 容器已被切走/重渲染，安全退出
     if (!data || !data.length) {
       el.innerHTML = '<div class="empty">暂无数据</div>';
@@ -416,7 +413,7 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
     const gridLines = [0, 0.25, 0.5, 0.75, 1]
       .map((r) => {
         const gy = pad.t + ih - ih * r;
-        // 用图例同款 prefix，保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
+        // 与图例同款 prefix（计数图无前缀），保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
         const val = Math.round(max * r * 10) / 10;
         const label = prefix + (Number.isInteger(val) ? val : val.toFixed(1));
         return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" stroke="#efeff2" stroke-width="1"/>
@@ -707,12 +704,12 @@ Views.vps = {
         return `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${v.id}" ${st.selected.has(v.id) ? 'checked' : ''} /></td>
-          <td class="muted" data-label="ID">#${v.id}</td>
-          <td data-label="名称"><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
-          <td data-label="IP 地址">${MEVPS.hostCell(v)}</td>
-          <td data-label="配置">${MEVPS.specCell(v.spec)}</td>
-          <td class="muted nowrap" data-label="添加时间">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
-          <td data-label="同步状态">${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
+          <td class="muted">#${v.id}</td>
+          <td><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
+          <td>${MEVPS.hostCell(v)}</td>
+          <td>${MEVPS.specCell(v.spec)}</td>
+          <td class="muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
+          <td>${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
           <td class="actions">
             <a class="link" data-act="sync" data-id="${v.id}">获取配置</a>
             <a class="link" data-act="term" data-id="${v.id}">终端</a>
@@ -1164,14 +1161,14 @@ Views.logs = {
       res.list.map((l) => `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${l.id}" ${st.selected.has(l.id) ? 'checked' : ''} /></td>
-          <td class="muted" data-label="ID">#${l.id}</td>
-          <td class="muted nowrap" data-label="时间">${MEVPS.fmtTime(l.created_at)}</td>
-          <td data-label="操作人"><b>${MEVPS.esc(l.username)}</b></td>
-          <td data-label="类型"><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
-          <td data-label="目标">${MEVPS.esc(l.target)}</td>
-          <td class="muted" data-label="详情">${MEVPS.esc(l.detail)}</td>
-          <td data-label="IP"><code>${MEVPS.esc(l.ip || '-')}</code></td>
-          <td data-label="结果">${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
+          <td class="muted">#${l.id}</td>
+          <td class="muted nowrap">${MEVPS.fmtTime(l.created_at)}</td>
+          <td><b>${MEVPS.esc(l.username)}</b></td>
+          <td><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
+          <td>${MEVPS.esc(l.target)}</td>
+          <td class="muted">${MEVPS.esc(l.detail)}</td>
+          <td><code>${MEVPS.esc(l.ip || '-')}</code></td>
+          <td>${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
         </tr>`).join('') || '<tr><td colspan="9" class="empty">暂无日志</td></tr>';
 
     MEVPS.pager(MEVPS.$('#log-pagination'), {
@@ -1506,7 +1503,7 @@ Views.settings = {
 
   document.getElementById('collapse-btn').addEventListener('click', () => {
     const sider = document.getElementById('sider');
-    if (MEVPS.isDrawer()) {
+    if (MEVPS.isMobile()) {
       resetSiderStyle();
       document.body.classList.toggle('sider-open');
       return;
@@ -1520,10 +1517,11 @@ Views.settings = {
   });
 
   document.getElementById('sider-mask').addEventListener('click', closeDrawer);
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
 
   /* 视口跨断点（旋转屏幕 / 拖动窗口）时收敛另一种模式的残留状态 */
   window.addEventListener('resize', () => {
-    if (MEVPS.isDrawer()) resetSiderStyle();
+    if (MEVPS.isMobile()) resetSiderStyle();
     else closeDrawer();
   });
 

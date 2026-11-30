@@ -103,12 +103,12 @@ Views.vps = {
         return `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${v.id}" ${st.selected.has(v.id) ? 'checked' : ''} /></td>
-          <td class="muted" data-label="ID">#${v.id}</td>
-          <td data-label="名称"><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
-          <td data-label="IP 地址">${MEVPS.hostCell(v)}</td>
-          <td data-label="配置">${MEVPS.specCell(v.spec)}</td>
-          <td class="muted nowrap" data-label="添加时间">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
-          <td data-label="同步状态">${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
+          <td class="muted">#${v.id}</td>
+          <td><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
+          <td>${MEVPS.hostCell(v)}</td>
+          <td>${MEVPS.specCell(v.spec)}</td>
+          <td class="muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
+          <td>${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
           <td class="actions">
             <a class="link" data-act="sync" data-id="${v.id}">获取配置</a>
             <a class="link" data-act="term" data-id="${v.id}">终端</a>

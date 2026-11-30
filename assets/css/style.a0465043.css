@@ -311,8 +311,7 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; min-height: 
   min-height: 0;
 }
 .table thead th { position: sticky; top: 0; z-index: 2; }
-/* min-width：窄屏（> 768px）列宽不被挤压，靠容器横向滚动查看；手机卡片模式下由媒体查询清零 */
-table.table { width: 100%; min-width: 860px; border-collapse: separate; border-spacing: 0; }
+table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .table th {
   background: #fafafa; font-size: 13px; font-weight: 600; color: var(--text-2);
   text-align: left; padding: 12px 14px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap;
@@ -456,135 +455,76 @@ table.table { width: 100%; min-width: 860px; border-collapse: separate; border-s
 .term-box .xterm { height: 100%; }
 
 /* ============================================================
-   移动端适配（<= 960px 抽屉导航 / <= 768px 手机布局）
+   移动端适配（<= 960px，对齐 meamil 移动端方案）
+   抽屉侧栏（left 平移）+ 表格横向滚动 + 紧凑排版 + 94vw/86vh 弹窗
    ============================================================ */
 
-/* 抽屉遮罩：默认不占位，抽屉断点内才显示 */
+/* 抽屉遮罩：默认不占位，移动端断点内才显示 */
 .sider-mask { display: none; }
 
+/* 抽屉内关闭按钮（与弹窗 .modal-close 统一风格，meamil 同款） */
+.drawer-close {
+  margin-left: auto; width: 28px; height: 28px; border: none;
+  background: #f5f5f5; border-radius: 50%; color: var(--text-2);
+  font-size: 18px; line-height: 1; cursor: pointer; display: none;
+  align-items: center; justify-content: center; padding: 0; flex-shrink: 0;
+}
+.drawer-close:hover { background: #ececff; color: var(--primary); }
+
+/* 表格容器细滚动条（meamil 同款） */
+.table-wrap { scrollbar-width: thin; scrollbar-color: #d4d7dd transparent; }
+.table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+.table-wrap::-webkit-scrollbar-thumb { background: #d4d7dd; border-radius: 4px; }
+.table-wrap::-webkit-scrollbar-track { background: transparent; }
+
 @media (max-width: 960px) {
-  /* 侧边栏改为浮层抽屉：默认收起，汉堡按钮开合 */
+  /* ---- 侧边栏 → 抽屉：left 平移 + 遮罩 + 汉堡按钮 + 抽屉内关闭钮（meamil 同款） ---- */
   .sider {
-    position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
+    position: fixed; left: -252px; top: 0; bottom: 0; z-index: 130;
     width: var(--sidebar-width) !important;
-    transform: translateX(-105%);
-    transition: transform 0.25s ease, visibility 0.25s;
-    visibility: hidden;
-    box-shadow: var(--shadow-pop);
+    transition: left 0.25s ease;
+    box-shadow: none;
   }
-  body.sider-open .sider { transform: translateX(0); visibility: visible; }
+  body.sider-open .sider { left: 0; box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18); }
   /* 桌面折叠态的内联样式在此失效（JS 切换断点时会清理，这里兑底） */
   .sider .menu-item span, .sider .logo-text { display: inline !important; }
   .sider-mask {
-    display: block; position: fixed; inset: 0; z-index: 55;
-    background: rgba(0, 0, 0, 0.4);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0.25s;
+    display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+    z-index: 120; opacity: 0; pointer-events: none; transition: opacity 0.25s;
   }
-  body.sider-open .sider-mask { opacity: 1; visibility: visible; }
-}
+  body.sider-open .sider-mask { opacity: 1; pointer-events: auto; }
+  .drawer-close { display: inline-flex; }
+  /* 汉堡按钮（meamil .burger 同款外观） */
+  #collapse-btn {
+    width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 6px;
+    background: #fff;
+  }
+  #collapse-btn svg { width: 20px; height: 20px; }
 
-@media (max-width: 768px) {
-  /* ---- 头部 / 标签栏 / 内容区 ---- */
-  .header { height: 48px; }
+  /* ---- 表格：横向滚动（列不折行，meamil 同款） ---- */
+  table.table { white-space: nowrap; }
+
+  /* ---- 紧凑排版（meamil 同款） ---- */
+  .content { padding: 12px; }
+  .header { padding: 0 12px; }
   .breadcrumb > span:first-child, .breadcrumb > i { display: none; }
   .breadcrumb > *:not(:last-child) { margin-right: 0; }
-  .tabs-bar { height: 40px; padding: 0 10px; }
-  .content { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
-  .card-header { padding: 14px; font-size: 14px; }
-  .card-body { padding: 12px 12px 10px; }
-
-  /* ---- 登录页：可滚动 + 底部快捷按钮进文档流（小屏不再遮挡卡片） ---- */
-  .login-page {
-    height: auto; min-height: 100vh; min-height: 100dvh;
-    overflow-y: auto; overflow-x: hidden;
-    flex-direction: column; justify-content: center;
-    padding: 74px 16px calc(24px + env(safe-area-inset-bottom));
-  }
-  .login-card { width: 100%; max-width: 440px; padding: 28px 22px 24px; }
-  .login-card h2 { font-size: 21px; margin-bottom: 18px; }
-  .login-blob.lb-3, .other-login { display: none; }
-  .login-topbar { padding: 16px 18px; }
-  .login-quick { position: static; margin-top: 18px; flex-wrap: wrap; row-gap: 10px; }
-  .login-quick > *:not(:last-child) { margin-right: 10px; }
-  .quick-btn { padding: 0 14px; height: 34px; }
-
-  /* ---- 仪表盘：统计卡 2 列紧凑、文字不溢出 ---- */
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat-card { padding: 14px 12px; }
-  .stat-card > *:not(:last-child) { margin-right: 10px; }
-  .stat-icon { width: 38px; height: 38px; border-radius: 8px; }
+  .stat-card { padding: 16px 14px; }
+  .stat-card > *:not(:last-child) { margin-right: 12px; }
+  .stat-icon { width: 40px; height: 40px; }
   .stat-icon svg { width: 20px; height: 20px; }
-  .stat-info .stat-value { font-size: 20px; }
+  .stat-info .stat-value { font-size: 22px; }
   .stat-info .stat-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .charts-grid, .bottom-grid, .settings-grid { grid-template-columns: 1fr; }
-  .donut-flex { justify-content: center; }
   .info-row { gap: 12px; }
   .info-row .v { text-align: right; word-break: break-word; }
-
-  /* ---- 工具栏：控件占满整行，按钮两列自适应 ---- */
-  .toolbar { margin-bottom: 12px; }
-  .toolbar > * { margin: 4px; }
-  .toolbar .input-wrap, .toolbar .input, .toolbar .select { width: 100% !important; }
   .toolbar .spacer { display: none; }
-  .toolbar .btn { flex: 1 1 auto; min-width: calc(50% - 8px); }
+  .pagination { flex-wrap: wrap; }
 
-  /* ---- 表格 → 卡片列表（表头只留「全选」，每行一张卡片） ---- */
-  .content > .card:only-child { height: auto; display: block; }
-  .content > .card:only-child > .card-body { display: block; }
-  .content > .card:only-child .table-wrap { overflow: visible; }
-  .table-wrap { overflow: visible; border-radius: 0; }
-  table.table { display: block; min-width: 0; }
-  .table thead { display: block; }
-  .table thead tr {
-    display: flex; align-items: center;
-    background: #fafafa; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 4px 12px;
-  }
-  .table thead th { display: none; border: none !important; border-radius: 0 !important; background: transparent !important; }
-  .table thead th.col-check { display: inline-flex; align-items: center; width: auto; padding: 6px 0; }
-  .table thead th.col-check::after {
-    content: '全选本页'; margin-left: 8px; color: var(--text-2); font-size: 12px; font-weight: 500;
-  }
-  .table tbody { display: block; }
-  .table tbody tr {
-    display: block; position: relative;
-    margin-top: 10px; padding: 12px 12px 6px;
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-  }
-  .table tbody tr:hover { background: var(--card); }
-  .table tbody td {
-    display: block; padding: 5px 0;
-    border: none !important; border-radius: 0 !important;
-    font-size: 13px; line-height: 1.6;
-  }
-  /* 带 data-label 的单元格：左侧固定标签栏 + 右侧内容（内容里的 div 自然堆叠） */
-  .table tbody td[data-label] { position: relative; padding-left: 78px; }
-  .table tbody td[data-label]::before {
-    content: attr(data-label);
-    position: absolute; left: 0; top: 6px; width: 70px;
-    color: var(--text-3); font-size: 12px; line-height: 1.7;
-  }
-  .table td.col-check { position: absolute; top: 12px; right: 12px; width: auto; padding: 0; text-align: left; }
-  .table td.empty { padding: 20px 0; }
-  .table td.actions {
-    padding: 8px 0 6px; margin-top: 6px;
-    border-top: 1px dashed var(--border) !important;
-    white-space: normal;
-  }
-  .table td.actions .link { display: inline-flex; align-items: center; min-height: 34px; margin-right: 20px; }
-
-  /* ---- 分页：总条数独占一行，页码居中换行 ---- */
-  .pagination { flex-wrap: wrap; justify-content: center; padding-top: 14px; }
-  .pagination .total { flex-basis: 100%; text-align: center; margin: 0 0 4px; }
-  .page-btn { min-width: 34px; height: 34px; }
-
-  /* ---- 弹窗：贴近全宽、按钮加高；终端弹窗直接全屏 ---- */
-  .modal { width: calc(100vw - 24px) !important; max-height: calc(100dvh - 32px); }
-  .modal-header { padding: 12px 16px; }
-  .modal-body { padding: 4px 16px 16px; }
-  .modal-footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
-  .modal-footer > .btn { flex: 1; height: 40px; }
+  /* ---- 弹窗：94vw / 86vh（meamil 同款）；终端弹窗手机上全屏 ---- */
+  .modal { width: 94vw !important; max-width: 94vw; max-height: 86vh; }
+  .modal-header { padding: 12px 18px; }
+  .modal-body { padding: 4px 18px 18px; }
+  .modal-footer { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: span 1; }
   .modal-windowed, .modal-windowed.positioned, .modal.maximized {
@@ -597,13 +537,23 @@ table.table { width: 100%; min-width: 860px; border-collapse: separate; border-s
   .modal-resize { display: none; }
   .modal-min-chip { left: 12px; right: 12px; justify-content: center; bottom: calc(12px + env(safe-area-inset-bottom)); }
 
-  /* ---- 表单控件：加大点击区域；输入字号 16px 防 iOS 聚焦自动缩放 ---- */
-  .input:not(textarea), .select, .btn-sm, .toolbar .input, .toolbar .select { height: 38px; }
-  .btn, .btn-sm { height: 40px; }
-  input, textarea, select { font-size: 16px !important; }
+  /* ---- 登录页：92vw 卡片（meamil 同款）；小屏可滚动、快捷按钮进文档流防遮挡 ---- */
+  .login-page {
+    height: auto; min-height: 100vh; min-height: 100dvh;
+    overflow-y: auto; overflow-x: hidden;
+    flex-direction: column; justify-content: center;
+    padding: 74px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .login-card { width: 92vw; padding: 28px 24px 22px; }
+  .login-card h2 { font-size: 21px; margin-bottom: 18px; }
+  .login-blob.lb-3, .other-login { display: none; }
+  .login-topbar { padding: 16px 18px; }
+  .login-quick { position: static; margin-top: 18px; flex-wrap: wrap; row-gap: 10px; }
+  .login-quick > *:not(:last-child) { margin-right: 10px; }
+  .quick-btn { padding: 0 14px; height: 34px; }
 }
 
-/* 超小屏（<= 380px）：统计卡单列，避免文字拥挤 */
+/* 超小屏（<= 380px）：统计卡单列，避免拥挤 */
 @media (max-width: 380px) {
   .stat-grid { grid-template-columns: 1fr; }
 }
