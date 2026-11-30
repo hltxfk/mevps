@@ -1491,14 +1491,11 @@ Views.settings = {
     document.body.classList.remove('sider-open');
   }
 
-  /* 清掉桌面折叠态的内联样式（折叠宽度 / 隐藏文字），避免带进抽屉模式 */
+  /* 清掉桌面折叠态，避免带进抽屉模式。
+     折叠态只由 sider[data-collapsed] + CSS 表达，不再写行内样式，
+     这样 renderMenu() 重建菜单 DOM 后折叠态不会丢。 */
   function resetSiderStyle() {
-    const sider = document.getElementById('sider');
-    sider.dataset.collapsed = '0';
-    sider.style.width = '';
-    MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = ''));
-    const logoText = MEVPS.$('.logo-text', sider);
-    if (logoText) logoText.style.display = '';
+    document.getElementById('sider').dataset.collapsed = '0';
   }
 
   document.getElementById('collapse-btn').addEventListener('click', () => {
@@ -1509,11 +1506,7 @@ Views.settings = {
       return;
     }
     closeDrawer();
-    const collapsed = sider.dataset.collapsed === '1';
-    sider.dataset.collapsed = collapsed ? '0' : '1';
-    sider.style.width = collapsed ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed)';
-    MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = collapsed ? '' : 'none'));
-    MEVPS.$('.logo-text', sider).style.display = collapsed ? '' : 'none';
+    sider.dataset.collapsed = sider.dataset.collapsed === '1' ? '0' : '1';
   });
 
   document.getElementById('sider-mask').addEventListener('click', closeDrawer);
