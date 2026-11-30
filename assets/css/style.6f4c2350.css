@@ -252,7 +252,7 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; min-height: 
 .stat-grid, .charts-grid, .bottom-grid, .settings-grid { margin-left: -6px; margin-right: -6px; }
 .stat-grid > *, .charts-grid > *, .bottom-grid > *, .settings-grid > * { margin: 0 6px; }
 .card-header { padding: 16px 20px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
-.card-body { padding: 16px 12px 12px; }
+.card-body { padding: 12px; }
 .card-body.no-pad { padding: 0; }
 
 /* ---------------- 仪表盘 ---------------- */
