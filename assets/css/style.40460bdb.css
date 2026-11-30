@@ -508,6 +508,8 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
   .content { padding: 8px; }
   .header { padding: 0 8px; }
   .tabs-bar { padding: 0 8px; }
+  .card-body { padding: 8px; }
+  .toolbar { margin-bottom: 8px; }
   .breadcrumb > span:first-child, .breadcrumb > i { display: none; }
   .breadcrumb > *:not(:last-child) { margin-right: 0; }
   .stat-card { padding: 16px 14px; }
