@@ -91,14 +91,14 @@ Views.logs = {
       res.list.map((l) => `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${l.id}" ${st.selected.has(l.id) ? 'checked' : ''} /></td>
-          <td class="muted">#${l.id}</td>
-          <td class="muted">${MEVPS.fmtTime(l.created_at)}</td>
-          <td><b>${MEVPS.esc(l.username)}</b></td>
-          <td><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
-          <td>${MEVPS.esc(l.target)}</td>
-          <td class="muted">${MEVPS.esc(l.detail)}</td>
-          <td><code>${MEVPS.esc(l.ip || '-')}</code></td>
-          <td>${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
+          <td class="muted" data-label="ID">#${l.id}</td>
+          <td class="muted nowrap" data-label="时间">${MEVPS.fmtTime(l.created_at)}</td>
+          <td data-label="操作人"><b>${MEVPS.esc(l.username)}</b></td>
+          <td data-label="类型"><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
+          <td data-label="目标">${MEVPS.esc(l.target)}</td>
+          <td class="muted" data-label="详情">${MEVPS.esc(l.detail)}</td>
+          <td data-label="IP"><code>${MEVPS.esc(l.ip || '-')}</code></td>
+          <td data-label="结果">${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
         </tr>`).join('') || '<tr><td colspan="9" class="empty">暂无日志</td></tr>';
 
     MEVPS.pager(MEVPS.$('#log-pagination'), {

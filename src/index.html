@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <meta name="buildTime" content="{{BUILD_TIME}}" />
     <link rel="icon" href="/favicon.svg" />
@@ -107,6 +107,9 @@
         <main class="content" id="view-container"></main>
       </div>
     </div>
+
+    <!-- 移动端抽屉侧栏遮罩（仅 <= 960px 生效，见 main.css 移动端适配） -->
+    <div class="sider-mask" id="sider-mask"></div>
 
     <div id="toast-root"></div>
     <div id="modal-root"></div>

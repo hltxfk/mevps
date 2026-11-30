@@ -11,6 +11,10 @@ MEVPS.fmtMoney = (n) => '¥' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(
 
 MEVPS.fmtTime = (s) => (s ? String(s).slice(0, 16) : '-');
 
+/* 布局断点：抽屉导航（<= 960px）与手机布局（<= 768px） */
+MEVPS.isDrawer = () => window.matchMedia('(max-width: 960px)').matches;
+MEVPS.isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
 /* 配置列两行渲染：
  *   第一行 = CPU核心数 / 内存总量 / 根分区容量（空值用 -）
  *   第二行 = 操作系统（灰色小字，跟列表其他辅助信息一致）

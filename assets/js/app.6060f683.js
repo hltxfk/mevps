@@ -12,6 +12,10 @@ MEVPS.fmtMoney = (n) => '¥' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(
 
 MEVPS.fmtTime = (s) => (s ? String(s).slice(0, 16) : '-');
 
+/* 布局断点：抽屉导航（<= 960px）与手机布局（<= 768px） */
+MEVPS.isDrawer = () => window.matchMedia('(max-width: 960px)').matches;
+MEVPS.isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
 /* 配置列两行渲染：
  *   第一行 = CPU核心数 / 内存总量 / 根分区容量（空值用 -）
  *   第二行 = 操作系统（灰色小字，跟列表其他辅助信息一致）
@@ -162,6 +166,8 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
    * 拖拽标题栏移动位置、右下角拖角缩放；最小化后收起到浏览器右下角浮标。*/
   MEVPS.modal = function ({ title, content, okText = '确 定', cancelText = '取 消', onOk, onClose, hideFooter = false, width, height, windowed = false }) {
     const root = document.getElementById('modal-root');
+    // 手机上不做窗口化（拖拽/缩放/最小化），终端弹窗由 CSS 直接全屏展示
+    const compact = MEVPS.isMobile();
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     const sizeStyle = [width ? `width:${width}px` : '', height ? `height:${height}px` : ''].filter(Boolean).join(';');
@@ -170,7 +176,7 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
         <div class="modal-header">
           <span class="modal-title">${MEVPS.esc(title)}</span>
           <div class="modal-actions">
-            ${windowed ? `<button class="modal-winbtn" data-win="min" title="最小化（收起到右下角）">—</button>
+            ${windowed && !compact ? `<button class="modal-winbtn" data-win="min" title="最小化（收起到右下角）">—</button>
               <button class="modal-winbtn" data-win="max" title="最大化 / 还原">▢</button>` : ''}
             <button class="modal-close" data-act="close" title="关闭">×</button>
           </div>
@@ -234,7 +240,7 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
       }
     });
 
-    if (windowed) enableWindowOps(modalEl);
+    if (windowed && !compact) enableWindowOps(modalEl);
     return { close, overlay };
   };
 
@@ -360,8 +366,25 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
 
 ;
 /* ==== js/charts.js ==== */
-/* ==== charts.js：纯 SVG 图表（无第三方依赖） ==== */
+/* ==== charts.js：纯 SVG 图表（无第三方依赖，随容器宽度自适应） ==== */
 (function () {
+  /* 图表尺寸取容器实际宽度（移动端不再整体缩放导致字变小）；
+   * 视口变化时防抖重绘，脱离 DOM 的容器自动从注册表清除 */
+  const redraws = new Map();
+  const register = (el, draw) => {
+    redraws.set(el, draw);
+    draw();
+  };
+  window.addEventListener(
+    'resize',
+    MEVPS.debounce(() => {
+      redraws.forEach((draw, el) => {
+        if (el.isConnected) draw();
+        else redraws.delete(el);
+      });
+    }, 200)
+  );
+
   /**
    * 面积折线图（成本趋势）
    * data: [{ date: 'MM-DD', cost: number }]
@@ -370,10 +393,15 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
     if (!el) return; // 容器已被切走/重渲染，安全退出
     if (!data || !data.length) {
       el.innerHTML = '<div class="empty">暂无数据</div>';
+      redraws.delete(el);
       return;
     }
-    const W = 640;
-    const H = 240;
+    register(el, () => drawTrend(el, data, { color, valueKey, prefix }));
+  };
+
+  function drawTrend(el, data, { color, valueKey, prefix }) {
+    const W = Math.max(320, Math.round(el.clientWidth || 640));
+    const H = W < 520 ? 210 : 240;
     const pad = { l: 48, r: 16, t: 16, b: 30 };
     const iw = W - pad.l - pad.r;
     const ih = H - pad.t - pad.b;
@@ -388,8 +416,11 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
     const gridLines = [0, 0.25, 0.5, 0.75, 1]
       .map((r) => {
         const gy = pad.t + ih - ih * r;
+        // 用图例同款 prefix，保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
+        const val = Math.round(max * r * 10) / 10;
+        const label = prefix + (Number.isInteger(val) ? val : val.toFixed(1));
         return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" stroke="#efeff2" stroke-width="1"/>
-                <text x="${pad.l - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#bbb">¥${Math.round(max * r)}</text>`;
+                <text x="${pad.l - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#bbb">${label}</text>`;
       })
       .join('');
 
@@ -415,7 +446,7 @@ MEVPS.icon = (name, size = 16, stroke = 2) =>
         ${dots}
         ${xLabels}
       </svg>`;
-  };
+  }
 
   /**
    * 环形图（状态分布）
@@ -676,12 +707,12 @@ Views.vps = {
         return `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${v.id}" ${st.selected.has(v.id) ? 'checked' : ''} /></td>
-          <td class="muted">#${v.id}</td>
-          <td><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
-          <td>${MEVPS.hostCell(v)}</td>
-          <td>${MEVPS.specCell(v.spec)}</td>
-          <td class="muted">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
-          <td>${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
+          <td class="muted" data-label="ID">#${v.id}</td>
+          <td data-label="名称"><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
+          <td data-label="IP 地址">${MEVPS.hostCell(v)}</td>
+          <td data-label="配置">${MEVPS.specCell(v.spec)}</td>
+          <td class="muted nowrap" data-label="添加时间">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
+          <td data-label="同步状态">${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
           <td class="actions">
             <a class="link" data-act="sync" data-id="${v.id}">获取配置</a>
             <a class="link" data-act="term" data-id="${v.id}">终端</a>
@@ -1133,14 +1164,14 @@ Views.logs = {
       res.list.map((l) => `
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${l.id}" ${st.selected.has(l.id) ? 'checked' : ''} /></td>
-          <td class="muted">#${l.id}</td>
-          <td class="muted">${MEVPS.fmtTime(l.created_at)}</td>
-          <td><b>${MEVPS.esc(l.username)}</b></td>
-          <td><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
-          <td>${MEVPS.esc(l.target)}</td>
-          <td class="muted">${MEVPS.esc(l.detail)}</td>
-          <td><code>${MEVPS.esc(l.ip || '-')}</code></td>
-          <td>${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
+          <td class="muted" data-label="ID">#${l.id}</td>
+          <td class="muted nowrap" data-label="时间">${MEVPS.fmtTime(l.created_at)}</td>
+          <td data-label="操作人"><b>${MEVPS.esc(l.username)}</b></td>
+          <td data-label="类型"><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
+          <td data-label="目标">${MEVPS.esc(l.target)}</td>
+          <td class="muted" data-label="详情">${MEVPS.esc(l.detail)}</td>
+          <td data-label="IP"><code>${MEVPS.esc(l.ip || '-')}</code></td>
+          <td data-label="结果">${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
         </tr>`).join('') || '<tr><td colspan="9" class="empty">暂无日志</td></tr>';
 
     MEVPS.pager(MEVPS.$('#log-pagination'), {
@@ -1375,6 +1406,7 @@ Views.settings = {
     document.getElementById('side-menu').onclick = (e) => {
       const item = e.target.closest('.menu-item[data-key]');
       if (!item) return;
+      closeDrawer(); // 移动端点菜单后收起抽屉
       if (item.dataset.key === 'logout') return MEVPS.logout();
       location.hash = '#/' + item.dataset.key;
     };
@@ -1457,13 +1489,42 @@ Views.settings = {
   window.addEventListener('hashchange', route);
 
   /* ---------------- 顶栏交互 ---------------- */
+  /* 抧屉侧栏（<= 960px）：汉堡按钮开合，点遮罩 / 选菜单自动收起 */
+  function closeDrawer() {
+    document.body.classList.remove('sider-open');
+  }
+
+  /* 清掉桌面折叠态的内联样式（折叠宽度 / 隐藏文字），避免带进抽屉模式 */
+  function resetSiderStyle() {
+    const sider = document.getElementById('sider');
+    sider.dataset.collapsed = '0';
+    sider.style.width = '';
+    MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = ''));
+    const logoText = MEVPS.$('.logo-text', sider);
+    if (logoText) logoText.style.display = '';
+  }
+
   document.getElementById('collapse-btn').addEventListener('click', () => {
     const sider = document.getElementById('sider');
+    if (MEVPS.isDrawer()) {
+      resetSiderStyle();
+      document.body.classList.toggle('sider-open');
+      return;
+    }
+    closeDrawer();
     const collapsed = sider.dataset.collapsed === '1';
     sider.dataset.collapsed = collapsed ? '0' : '1';
     sider.style.width = collapsed ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed)';
     MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = collapsed ? '' : 'none'));
     MEVPS.$('.logo-text', sider).style.display = collapsed ? '' : 'none';
+  });
+
+  document.getElementById('sider-mask').addEventListener('click', closeDrawer);
+
+  /* 视口跨断点（旋转屏幕 / 拖动窗口）时收敛另一种模式的残留状态 */
+  window.addEventListener('resize', () => {
+    if (MEVPS.isDrawer()) resetSiderStyle();
+    else closeDrawer();
   });
 
   /* ---------------- 退出登录（系统设置页调用） ---------------- */

@@ -62,6 +62,7 @@
     document.getElementById('side-menu').onclick = (e) => {
       const item = e.target.closest('.menu-item[data-key]');
       if (!item) return;
+      closeDrawer(); // 移动端点菜单后收起抽屉
       if (item.dataset.key === 'logout') return MEVPS.logout();
       location.hash = '#/' + item.dataset.key;
     };
@@ -144,13 +145,42 @@
   window.addEventListener('hashchange', route);
 
   /* ---------------- 顶栏交互 ---------------- */
+  /* 抧屉侧栏（<= 960px）：汉堡按钮开合，点遮罩 / 选菜单自动收起 */
+  function closeDrawer() {
+    document.body.classList.remove('sider-open');
+  }
+
+  /* 清掉桌面折叠态的内联样式（折叠宽度 / 隐藏文字），避免带进抽屉模式 */
+  function resetSiderStyle() {
+    const sider = document.getElementById('sider');
+    sider.dataset.collapsed = '0';
+    sider.style.width = '';
+    MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = ''));
+    const logoText = MEVPS.$('.logo-text', sider);
+    if (logoText) logoText.style.display = '';
+  }
+
   document.getElementById('collapse-btn').addEventListener('click', () => {
     const sider = document.getElementById('sider');
+    if (MEVPS.isDrawer()) {
+      resetSiderStyle();
+      document.body.classList.toggle('sider-open');
+      return;
+    }
+    closeDrawer();
     const collapsed = sider.dataset.collapsed === '1';
     sider.dataset.collapsed = collapsed ? '0' : '1';
     sider.style.width = collapsed ? 'var(--sidebar-width)' : 'var(--sidebar-collapsed)';
     MEVPS.$$('.menu-item span', sider).forEach((el) => (el.style.display = collapsed ? '' : 'none'));
     MEVPS.$('.logo-text', sider).style.display = collapsed ? '' : 'none';
+  });
+
+  document.getElementById('sider-mask').addEventListener('click', closeDrawer);
+
+  /* 视口跨断点（旋转屏幕 / 拖动窗口）时收敛另一种模式的残留状态 */
+  window.addEventListener('resize', () => {
+    if (MEVPS.isDrawer()) resetSiderStyle();
+    else closeDrawer();
   });
 
   /* ---------------- 退出登录（系统设置页调用） ---------------- */

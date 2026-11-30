@@ -1,5 +1,22 @@
-/* ==== charts.js：纯 SVG 图表（无第三方依赖） ==== */
+/* ==== charts.js：纯 SVG 图表（无第三方依赖，随容器宽度自适应） ==== */
 (function () {
+  /* 图表尺寸取容器实际宽度（移动端不再整体缩放导致字变小）；
+   * 视口变化时防抖重绘，脱离 DOM 的容器自动从注册表清除 */
+  const redraws = new Map();
+  const register = (el, draw) => {
+    redraws.set(el, draw);
+    draw();
+  };
+  window.addEventListener(
+    'resize',
+    MEVPS.debounce(() => {
+      redraws.forEach((draw, el) => {
+        if (el.isConnected) draw();
+        else redraws.delete(el);
+      });
+    }, 200)
+  );
+
   /**
    * 面积折线图（成本趋势）
    * data: [{ date: 'MM-DD', cost: number }]
@@ -8,10 +25,15 @@
     if (!el) return; // 容器已被切走/重渲染，安全退出
     if (!data || !data.length) {
       el.innerHTML = '<div class="empty">暂无数据</div>';
+      redraws.delete(el);
       return;
     }
-    const W = 640;
-    const H = 240;
+    register(el, () => drawTrend(el, data, { color, valueKey, prefix }));
+  };
+
+  function drawTrend(el, data, { color, valueKey, prefix }) {
+    const W = Math.max(320, Math.round(el.clientWidth || 640));
+    const H = W < 520 ? 210 : 240;
     const pad = { l: 48, r: 16, t: 16, b: 30 };
     const iw = W - pad.l - pad.r;
     const ih = H - pad.t - pad.b;
@@ -26,8 +48,11 @@
     const gridLines = [0, 0.25, 0.5, 0.75, 1]
       .map((r) => {
         const gy = pad.t + ih - ih * r;
+        // 用图例同款 prefix，保留 1 位小数，避免小数值取整后标签重复（如 2/2/1/1/0）
+        const val = Math.round(max * r * 10) / 10;
+        const label = prefix + (Number.isInteger(val) ? val : val.toFixed(1));
         return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" stroke="#efeff2" stroke-width="1"/>
-                <text x="${pad.l - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#bbb">¥${Math.round(max * r)}</text>`;
+                <text x="${pad.l - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#bbb">${label}</text>`;
       })
       .join('');
 
@@ -53,7 +78,7 @@
         ${dots}
         ${xLabels}
       </svg>`;
-  };
+  }
 
   /**
    * 环形图（状态分布）

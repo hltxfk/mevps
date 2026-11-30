@@ -19,6 +19,8 @@
    * 拖拽标题栏移动位置、右下角拖角缩放；最小化后收起到浏览器右下角浮标。*/
   MEVPS.modal = function ({ title, content, okText = '确 定', cancelText = '取 消', onOk, onClose, hideFooter = false, width, height, windowed = false }) {
     const root = document.getElementById('modal-root');
+    // 手机上不做窗口化（拖拽/缩放/最小化），终端弹窗由 CSS 直接全屏展示
+    const compact = MEVPS.isMobile();
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     const sizeStyle = [width ? `width:${width}px` : '', height ? `height:${height}px` : ''].filter(Boolean).join(';');
@@ -27,7 +29,7 @@
         <div class="modal-header">
           <span class="modal-title">${MEVPS.esc(title)}</span>
           <div class="modal-actions">
-            ${windowed ? `<button class="modal-winbtn" data-win="min" title="最小化（收起到右下角）">—</button>
+            ${windowed && !compact ? `<button class="modal-winbtn" data-win="min" title="最小化（收起到右下角）">—</button>
               <button class="modal-winbtn" data-win="max" title="最大化 / 还原">▢</button>` : ''}
             <button class="modal-close" data-act="close" title="关闭">×</button>
           </div>
@@ -91,7 +93,7 @@
       }
     });
 
-    if (windowed) enableWindowOps(modalEl);
+    if (windowed && !compact) enableWindowOps(modalEl);
     return { close, overlay };
   };
 
