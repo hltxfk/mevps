@@ -505,8 +505,9 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
   table.table { white-space: nowrap; }
 
   /* ---- 紧凑排版（meamil 同款） ---- */
-  .content { padding: 12px; }
-  .header { padding: 0 12px; }
+  .content { padding: 8px; }
+  .header { padding: 0 8px; }
+  .tabs-bar { padding: 0 8px; }
   .breadcrumb > span:first-child, .breadcrumb > i { display: none; }
   .breadcrumb > *:not(:last-child) { margin-right: 0; }
   .stat-card { padding: 16px 14px; }
