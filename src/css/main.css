@@ -325,8 +325,8 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
 .table tbody tr:hover { background: #f8f8fb; }
 /* 全局列表「操作」列：列宽收紧到内容实际大小，表头文字与数据行内容取最大者撑满单元格不留空白；
-   表头与数据行内容居中（垂直）、靠左对齐（水平） */
-.table th.actions, .table td.actions { width: 1%; white-space: nowrap; vertical-align: middle; text-align: left; padding: 12px 6px; }
+   表头与数据行内容水平居中（垂直居中），按钮组撑满单元格即贴左 */
+.table th.actions, .table td.actions { width: 1%; white-space: nowrap; vertical-align: middle; text-align: center; padding: 12px 6px; }
 .table td.actions .link { margin-right: 12px; }
 .table td.actions .link:last-child { margin-right: 0; }
 .table th.col-check, .table td.col-check { width: 42px; padding-left: 14px; padding-right: 6px; text-align: center; }
