@@ -1102,7 +1102,7 @@ Views.logs = {
           <div class="table-wrap">
             <table class="table">
               <thead>
-                <tr><th class="col-check"><input type="checkbox" id="log-check-all" title="全选 / 取消全选" /></th><th>ID</th><th>时间</th><th>操作人</th><th class="col-center">类型</th><th class="col-center">目标</th><th>详情</th><th class="col-center">IP</th><th class="col-center">结果</th></tr>
+                <tr><th class="col-check"><input type="checkbox" id="log-check-all" title="全选 / 取消全选" /></th><th>ID</th><th class="col-center">时间</th><th>操作人</th><th class="col-center">类型</th><th class="col-center">目标</th><th>详情</th><th class="col-center">IP</th><th class="col-center">结果</th></tr>
               </thead>
               <tbody id="log-tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
             </table>
@@ -1162,7 +1162,7 @@ Views.logs = {
         <tr>
           <td class="col-check"><input type="checkbox" class="row-check" data-id="${l.id}" ${st.selected.has(l.id) ? 'checked' : ''} /></td>
           <td class="muted">#${l.id}</td>
-          <td class="muted nowrap">${MEVPS.fmtTime(l.created_at)}</td>
+          <td class="col-center muted nowrap">${MEVPS.fmtTime(l.created_at)}</td>
           <td><b>${MEVPS.esc(l.username)}</b></td>
           <td class="col-center"><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
           <td class="col-center">${MEVPS.esc(l.target)}</td>
