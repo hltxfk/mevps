@@ -33,7 +33,7 @@ Views.vps = {
               <thead>
                 <tr>
                   <th class="col-check"><input type="checkbox" id="vps-check-all" title="全选 / 取消全选" /></th>
-                  <th>ID</th><th>名称</th><th>IP 地址</th><th>配置</th>
+                  <th class="col-center">ID</th><th>名称</th><th>IP 地址</th><th>配置</th>
                   <th class="col-center">添加时间</th><th class="col-center">同步状态</th><th class="actions">操作</th>
                 </tr>
               </thead>
