@@ -258,7 +258,7 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; min-height: 
 .stat-grid, .charts-grid, .bottom-grid, .settings-grid { margin-left: -6px; margin-right: -6px; }
 .stat-grid > *, .charts-grid > *, .bottom-grid > *, .settings-grid > * { margin: 0 6px; }
 .card-header { padding: 16px 20px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
-.card-body { padding: 12px; }
+.card-body { padding: 6px 12px 12px; }
 .card-body.no-pad { padding: 0; }
 
 /* ---------------- 仪表盘 ---------------- */
@@ -317,15 +317,18 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; min-height: 
   min-height: 0;
 }
 .table thead th { position: sticky; top: 0; z-index: 2; }
-table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+/* 全局列表：列宽收紧到内容实际大小（表头文字/数据行内容取最大者），单元格被内容撑满不留空白，整表靠左对齐 */
+table.table { width: max-content; border-collapse: separate; border-spacing: 0; }
 .table th {
   background: #fafafa; font-size: 13px; font-weight: 600; color: var(--text-2);
   text-align: left; padding: 12px 14px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap;
 }
-.table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
+.table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; white-space: nowrap; }
 .table tbody tr:hover { background: #f8f8fb; }
-.table td.actions { white-space: nowrap; }
+/* 操作列：表头与数据行内容居中；列宽收紧到内容实际大小（表头文字与数据行内容取最大者），单元格被内容撑满不留空白 */
+.table th.actions, .table td.actions { white-space: nowrap; text-align: center; }
 .table td.actions .link { margin-right: 12px; }
+.table td.actions .link:last-child { margin-right: 0; }
 .table th.col-check, .table td.col-check { width: 42px; padding-left: 14px; padding-right: 6px; text-align: center; }
 .table .col-check input[type='checkbox'] { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
 .table .muted { color: var(--text-3); }
@@ -428,7 +431,11 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .toast span { color: var(--text-1); }
 
 /* ---------------- 系统设置 ---------------- */
-.settings-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+/* 系统设置：三列布局，以三列中最高者对齐，内容分布排列 */
+.settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+.settings-grid > .card { display: flex; flex-direction: column; }
+.settings-grid > .card > .card-body { flex: 1; display: flex; flex-direction: column; }
+.settings-grid .settings-form, .settings-grid .info-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .settings-form { max-width: 460px; }
 .settings-form .field { margin-bottom: 18px; }
 .form-actions { display: flex; margin-top: 8px; }.form-actions > *:not(:last-child){margin-right: 10px;}

@@ -44,11 +44,10 @@ Views.settings = {
             </div>
           </div>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-header">部署信息</div>
+        <div class="card">
+          <div class="card-header">部署信息</div>
         <div class="card-body">
-          <div class="info-list" style="max-width:640px">
+          <div class="info-list">
             <div class="info-row"><span class="k">前端资源</span><span class="v">assets/ 静态资源 · Cloudflare 边缘直接响应</span></div>
             <div class="info-row"><span class="k">缓存策略</span><span class="v">内容哈希文件名 · 长期缓存（immutable）</span></div>
             <div class="info-row"><span class="k">Worker 额度</span><span class="v">静态资源命中不进入 Worker，不消耗请求额度</span></div>
@@ -56,6 +55,7 @@ Views.settings = {
             <div class="info-row"><span class="k">主题风格</span><span class="v">SoybeanAdmin（NaiveUI 设计语言）</span></div>
           </div>
         </div>
+      </div>
       </div>`;
 
     // 捕获本次渲染的节点引用，await 之后先验证还挂在 DOM 上再写入（防异步竞态）
