@@ -329,6 +329,10 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .table th.actions, .table td.actions { width: 1%; white-space: nowrap; vertical-align: middle; text-align: center; padding: 12px 6px; }
 .table td.actions .link { margin-right: 12px; }
 .table td.actions .link:last-child { margin-right: 0; }
+
+/* 全局列表「添加时间/同步状态/类型/目标/IP/结果」列：表头文字水平居中；数据行内容居中（IP 靠左） */
+.table th.col-center, .table td.col-center { text-align: center; }
+.table td.col-left { text-align: left; }
 .table th.col-check, .table td.col-check { width: 42px; padding-left: 14px; padding-right: 6px; text-align: center; }
 .table .col-check input[type='checkbox'] { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
 .table .muted { color: var(--text-3); }

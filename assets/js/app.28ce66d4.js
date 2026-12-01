@@ -635,7 +635,7 @@ Views.vps = {
                 <tr>
                   <th class="col-check"><input type="checkbox" id="vps-check-all" title="全选 / 取消全选" /></th>
                   <th>ID</th><th>名称</th><th>IP 地址</th><th>配置</th>
-                  <th>添加时间</th><th>同步状态</th><th class="actions">操作</th>
+                  <th class="col-center">添加时间</th><th class="col-center">同步状态</th><th class="actions">操作</th>
                 </tr>
               </thead>
               <tbody id="vps-tbody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
@@ -708,8 +708,8 @@ Views.vps = {
           <td><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
           <td>${MEVPS.hostCell(v)}</td>
           <td>${MEVPS.specCell(v.spec)}</td>
-          <td class="muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
-          <td>${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
+          <td class="col-center muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
+          <td class="col-center">${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
           <td class="actions">
             <a class="link" data-act="sync" data-id="${v.id}">获取配置</a>
             <a class="link" data-act="term" data-id="${v.id}">终端</a>
@@ -1102,7 +1102,7 @@ Views.logs = {
           <div class="table-wrap">
             <table class="table">
               <thead>
-                <tr><th class="col-check"><input type="checkbox" id="log-check-all" title="全选 / 取消全选" /></th><th>ID</th><th>时间</th><th>操作人</th><th>类型</th><th>目标</th><th>详情</th><th>IP</th><th>结果</th></tr>
+                <tr><th class="col-check"><input type="checkbox" id="log-check-all" title="全选 / 取消全选" /></th><th>ID</th><th>时间</th><th>操作人</th><th class="col-center">类型</th><th class="col-center">目标</th><th>详情</th><th class="col-center">IP</th><th class="col-center">结果</th></tr>
               </thead>
               <tbody id="log-tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
             </table>
@@ -1164,11 +1164,11 @@ Views.logs = {
           <td class="muted">#${l.id}</td>
           <td class="muted nowrap">${MEVPS.fmtTime(l.created_at)}</td>
           <td><b>${MEVPS.esc(l.username)}</b></td>
-          <td><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
-          <td>${MEVPS.esc(l.target)}</td>
+          <td class="col-center"><span class="tag ${tagMap[l.action] || 'tag-default'}">${MEVPS.esc(l.action)}</span></td>
+          <td class="col-center">${MEVPS.esc(l.target)}</td>
           <td class="muted">${MEVPS.esc(l.detail)}</td>
-          <td><code>${MEVPS.esc(l.ip || '-')}</code></td>
-          <td>${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
+          <td class="col-left"><code>${MEVPS.esc(l.ip || '-')}</code></td>
+          <td class="col-center">${l.status === 'fail' ? '<span class="tag tag-error">失败</span>' : '<span class="tag tag-success">成功</span>'}</td>
         </tr>`).join('') || '<tr><td colspan="9" class="empty">暂无日志</td></tr>';
 
     MEVPS.pager(MEVPS.$('#log-pagination'), {

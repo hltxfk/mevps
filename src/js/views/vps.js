@@ -34,7 +34,7 @@ Views.vps = {
                 <tr>
                   <th class="col-check"><input type="checkbox" id="vps-check-all" title="全选 / 取消全选" /></th>
                   <th>ID</th><th>名称</th><th>IP 地址</th><th>配置</th>
-                  <th>添加时间</th><th>同步状态</th><th class="actions">操作</th>
+                  <th class="col-center">添加时间</th><th class="col-center">同步状态</th><th class="actions">操作</th>
                 </tr>
               </thead>
               <tbody id="vps-tbody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
@@ -107,8 +107,8 @@ Views.vps = {
           <td><b>${MEVPS.esc(v.name)}</b>${v.remark ? `<div class="muted" style="font-size:12px">${MEVPS.esc(v.remark)}</div>` : ''}</td>
           <td>${MEVPS.hostCell(v)}</td>
           <td>${MEVPS.specCell(v.spec)}</td>
-          <td class="muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
-          <td>${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
+          <td class="col-center muted nowrap">${MEVPS.esc((v.created_at || '').slice(0, 10))}</td>
+          <td class="col-center">${syncTag[v.sync_status] || MEVPS.esc(v.sync_status)}${v.sync_error ? `<div class="muted" style="font-size:11px">${MEVPS.esc(v.sync_error)}</div>` : ''}</td>
           <td class="actions">
             <a class="link" data-act="sync" data-id="${v.id}">获取配置</a>
             <a class="link" data-act="term" data-id="${v.id}">终端</a>
